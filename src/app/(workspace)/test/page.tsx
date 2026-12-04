@@ -1,4 +1,5 @@
 import { DownloadIcon } from "@/components/icons";
+import { EthnicTestButton } from "@/components/test/EthnicTestButton";
 import { Card, PageHeader } from "@/components/ui";
 
 export default function Page() {
@@ -23,6 +24,17 @@ export default function Page() {
           negative tone, across every appearance of the term or a variant. Rows run through each
           document in turn, sorted by document title, then by category, then by frequency from
           highest to lowest.
+        </p>
+      </Card>
+      <Card className="mt-4 p-5">
+        <EthnicTestButton />
+        <p className="mt-3 max-w-3xl text-sm leading-6 text-zinc-600">
+          An Excel workbook with the same columns as Test 1, for terms in Ethnic Divides and
+          Tribalism or Racial and Ethnic Dynamics, including a subcategory of either. A term that
+          also belongs to other categories is still included, and its category cell lists all of
+          them. Each row adds a count for EN, EA, AE, NU, PA, NA, and U. The seven counts add up to
+          the frequency. Jev judges how the author uses ethnicity at each appearance, and an answer
+          it is not confident about counts as U.
         </p>
       </Card>
     </>

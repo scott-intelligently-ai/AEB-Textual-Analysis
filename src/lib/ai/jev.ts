@@ -12,7 +12,7 @@ export const JEV_TIMEOUT_MS = 60_000;
 
 export class JevConfigError extends Error {
   constructor(
-    message = "TYPESAFE_API_KEY is not set, so Jev cannot suggest tones. Add the key to the environment and restart the app.",
+    message = "TYPESAFE_API_KEY is not set, so Jev cannot run. Add the key to the environment and restart the app.",
   ) {
     super(message);
     this.name = "JevConfigError";
