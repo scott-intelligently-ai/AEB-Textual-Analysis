@@ -9,7 +9,7 @@ function answer(choice: string, probability: number) {
     type: "choice",
     choice,
     confidence: probability,
-    probabilities: { EN: 0, EA: 0, AE: 0, NU: 0, PA: 0, D: 0, U: 0, [choice]: probability },
+    probabilities: { EN: 0, EA: 0, AE: 0, NU: 0, PA: 0, NA: 0, U: 0, [choice]: probability },
   };
 }
 
@@ -18,7 +18,7 @@ describe("settledRhetoric", () => {
     expect(TONE_SETTLED_AT).toBe(0.7);
     expect(settledRhetoric(answer("EN", 0.7))).toBe("EN");
     expect(settledRhetoric(answer("PA", 0.91))).toBe("PA");
-    expect(settledRhetoric(answer("D", 0.699))).toBe("U");
+    expect(settledRhetoric(answer("NA", 0.699))).toBe("U");
     expect(settledRhetoric(answer("U", 0.8))).toBe("U");
     expect(settledRhetoric(answer("Positive", 0.99))).toBe("U");
     expect(settledRhetoric(undefined)).toBe("U");
@@ -60,7 +60,7 @@ describe("classifyRhetoric", () => {
       "Anti-ethnonationalist. Opposes tribalism or ethnically based political division.",
       "National unity. Invokes ethnicity to promote a broader national identity.",
       "Pan-African unity. Invokes ethnicity to promote broader African solidarity.",
-      "Descriptive. Mentions ethnicity without making an identifiable appeal.",
+      "No Relevant Appeal. Descriptive references or other rhetoric unrelated to the preceding classifications.",
       "Undetermined. Insufficient evidence to determine rhetorical purpose.",
     ]);
     expect(result).toEqual(["EN", "U"]);
@@ -74,7 +74,7 @@ describe("classifyRhetoric", () => {
       ask: async (request) => {
         instructions = String(request.questions.occurrence_1.instructions);
         expect(request.state.purpose).toBeUndefined();
-        return { occurrence_1: answer("D", 0.9) };
+        return { occurrence_1: answer("NA", 0.9) };
       },
     });
     expect(instructions).toBe(rhetoricInstructions(1, false));

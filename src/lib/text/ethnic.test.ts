@@ -57,7 +57,7 @@ describe("ethnicRows", () => {
       occurrences: [
         { documentId: 1, termId: 10, score: 1, code: "EN" },
         { documentId: 1, termId: 10, score: 0, code: "EN" },
-        { documentId: 1, termId: 10, score: -1, code: "D" },
+        { documentId: 1, termId: 10, score: -1, code: "NA" },
         { documentId: 1, termId: 10, score: 0, code: "U" },
         { documentId: 1, termId: 11, score: 1, code: "NU" },
       ],
@@ -76,7 +76,7 @@ describe("ethnicRows", () => {
       AE: 0,
       NU: 0,
       PA: 0,
-      D: 1,
+      NA: 1,
       U: 1,
     });
     expect(RHETORIC_CODES.reduce((sum, code) => sum + (tribe?.[code] ?? 0), 0)).toBe(4);
@@ -92,8 +92,8 @@ describe("ethnicRows", () => {
       terms,
       occurrences: [
         { documentId: 1, termId: 11, score: 1, code: "NU" },
-        { documentId: 1, termId: 10, score: 0, code: "D" },
-        { documentId: 1, termId: 10, score: 0, code: "D" },
+        { documentId: 1, termId: 10, score: 0, code: "NA" },
+        { documentId: 1, termId: 10, score: 0, code: "NA" },
         { documentId: 2, termId: 10, score: -1, code: "AE" },
       ],
     });
@@ -139,7 +139,7 @@ describe("fillRhetoricCounts", () => {
       rows,
       new Map([["1:10", { EN: 1, U: 0 }]]),
     );
-    expect(filled[0]).toMatchObject({ frequency: 3, valence: 0, EN: 1, U: 2, D: 0 });
+    expect(filled[0]).toMatchObject({ frequency: 3, valence: 0, EN: 1, U: 2, NA: 0 });
     const sum = RHETORIC_CODES.reduce((total, code) => total + filled[0][code], 0);
     expect(sum).toBe(3);
   });
@@ -172,7 +172,7 @@ describe("ethnicWorkbookBytes", () => {
       "AE",
       "NU",
       "PA",
-      "D",
+      "NA",
       "U",
     ]);
     expect(values(sheet, 2)).toEqual([

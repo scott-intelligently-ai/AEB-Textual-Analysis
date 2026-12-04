@@ -9,7 +9,7 @@ export const ETHNIC_CATEGORY_NAMES = [
   "Racial and Ethnic Dynamics",
 ] as const;
 
-export const RHETORIC_CODES = ["EN", "EA", "AE", "NU", "PA", "D", "U"] as const;
+export const RHETORIC_CODES = ["EN", "EA", "AE", "NU", "PA", "NA", "U"] as const;
 export type RhetoricCode = (typeof RHETORIC_CODES)[number];
 
 /** The code, and the description Jev uses to choose it. */
@@ -38,8 +38,9 @@ export const RHETORIC: readonly { code: RhetoricCode; definition: string }[] = [
     definition: "Pan-African unity. Invokes ethnicity to promote broader African solidarity.",
   },
   {
-    code: "D",
-    definition: "Descriptive. Mentions ethnicity without making an identifiable appeal.",
+    code: "NA",
+    definition:
+      "No Relevant Appeal. Descriptive references or other rhetoric unrelated to the preceding classifications.",
   },
   {
     code: "U",
@@ -48,7 +49,7 @@ export const RHETORIC: readonly { code: RhetoricCode; definition: string }[] = [
 ];
 
 export function emptyRhetoricCounts(): Record<RhetoricCode, number> {
-  return { EN: 0, EA: 0, AE: 0, NU: 0, PA: 0, D: 0, U: 0 };
+  return { EN: 0, EA: 0, AE: 0, NU: 0, PA: 0, NA: 0, U: 0 };
 }
 
 /** The named categories and any subcategory under them. */
@@ -81,7 +82,7 @@ export interface EthnicRow extends ValenceRow {
   AE: number;
   NU: number;
   PA: number;
-  D: number;
+  NA: number;
   U: number;
 }
 
@@ -252,7 +253,7 @@ function sheetRow(row: EthnicKeyedRow): EthnicRow {
     AE: row.AE,
     NU: row.NU,
     PA: row.PA,
-    D: row.D,
+    NA: row.NA,
     U: row.U,
   };
 }

@@ -14,7 +14,7 @@ const body = z.object({
       AE: count,
       NU: count,
       PA: count,
-      D: count,
+      NA: count,
       U: count,
     }),
   ),

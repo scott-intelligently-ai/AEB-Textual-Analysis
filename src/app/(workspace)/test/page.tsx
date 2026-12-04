@@ -32,7 +32,7 @@ export default function Page() {
           An Excel workbook with the same columns as Test 1, for terms in Ethnic Divides and
           Tribalism or Racial and Ethnic Dynamics, including a subcategory of either. A term that
           also belongs to other categories is still included, and its category cell lists all of
-          them. Each row adds a count for EN, EA, AE, NU, PA, D, and U. The seven counts add up to
+          them. Each row adds a count for EN, EA, AE, NU, PA, NA, and U. The seven counts add up to
           the frequency. Jev judges how the author uses ethnicity at each appearance, and an answer
           it is not confident about counts as U.
         </p>

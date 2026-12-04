@@ -55,7 +55,7 @@ export interface EthnicCountInput {
   AE: number;
   NU: number;
   PA: number;
-  D: number;
+  NA: number;
   U: number;
 }
 
