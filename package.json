@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/apply-pending-migrations.mjs && next build",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
