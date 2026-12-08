@@ -83,19 +83,23 @@ export function CountTermsPanel() {
       <div className="mt-3 max-w-3xl space-y-2 text-sm leading-6 text-zinc-600">
         <p>
           Upload a separate set of terms and term groups. Highlighting, tone, and valence keep
-          using the existing term list, so uploading here leaves those results as they are. The
-          download counts how often each of these terms appears in each document.
+          using the existing term list, so uploading here leaves those results as they are. Download
+          counts writes every stored term in every document. A term that does not appear has a count
+          of 0.
         </p>
         <p>
           {VARIANT_MEANING} {EQUIVALENCE_MEANING} Here, equivalents stay separate terms and share a
-          group name. Each term is counted on its own, including its variants.{" "}
-          {stored === 0
-            ? "No separate terms are stored yet."
-            : `${stored} term${stored === 1 ? "" : "s"} ${stored === 1 ? "is" : "are"} stored${
-                groups > 0 ? `, in ${groups} group${groups === 1 ? "" : "s"}` : ""
-              }. Uploading replaces this set.`}
+          group name. Each term is counted on its own, including its variants. Uploading replaces
+          this set.
         </p>
       </div>
+      <p className="mt-3 text-sm font-medium text-zinc-900">
+        {stored === 0
+          ? "No terms stored yet."
+          : `${stored} term${stored === 1 ? "" : "s"} stored${
+              groups > 0 ? ` in ${groups} group${groups === 1 ? "" : "s"}` : ""
+            }.`}
+      </p>
       {stored > 0 ? (
         <ul className="mt-3 max-h-48 overflow-auto text-sm leading-6 text-zinc-800">
           {list.data.terms.map((term) => (

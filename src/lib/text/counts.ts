@@ -39,8 +39,9 @@ function groupKey(group: string): string {
 }
 
 /**
- * One row per count term that appears in a document. Sorted by document title,
- * then group, then count from highest to lowest.
+ * One row for every count term in every document, including a count of 0 when
+ * the term does not appear. Sorted by document title, then group, then count
+ * from highest to lowest.
  */
 export function countRows(input: {
   documents: readonly CountDocument[];
@@ -59,7 +60,6 @@ export function countRows(input: {
   for (const document of input.documents) {
     for (const term of input.terms) {
       const count = totals.get(`${document.id}:${term.id}`) ?? 0;
-      if (count <= 0) continue;
       rows.push({
         term: term.text,
         termWithVariants: formatTermWithVariants(term.text, term.variants),

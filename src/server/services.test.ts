@@ -684,11 +684,16 @@ describe("services", () => {
     const { replaceCountTerms, countTermsXlsx } = await import("./countTerms");
     const replaced = await replaceCountTerms([
       { text: "quota", variants: ["quotas"], equivalents: ["ceiling"] },
+      { text: "tariff" },
     ]);
-    expect(replaced.terms.map((term) => term.text).sort()).toEqual(["ceiling", "quota"]);
+    expect(replaced.terms.map((term) => term.text).sort()).toEqual(["ceiling", "quota", "tariff"]);
     expect(replaced.terms.find((term) => term.text === "quota")?.variants).toEqual(["quotas"]);
     expect(replaced.groups.map((group) => group.name)).toEqual(["quota"]);
-    expect(replaced.terms.every((term) => term.group === "quota")).toBe(true);
+    expect(replaced.terms.filter((term) => term.group === "quota").map((term) => term.text).sort()).toEqual([
+      "ceiling",
+      "quota",
+    ]);
+    expect(replaced.terms.find((term) => term.text === "tariff")?.group).toBe("");
     expect((await s.terms.listTerms()).map((term) => term.text).sort()).toEqual(before);
 
     const id = await addDocument("Quota speech", "A quota and quotas, plus one ceiling.");
@@ -704,6 +709,7 @@ describe("services", () => {
     expect(rows).toEqual([
       ["quota", "quota / quotas", "quota", 2],
       ["ceiling", "ceiling", "quota", 1],
+      ["tariff", "tariff", "", 0],
     ]);
     await s.documents.deleteDocument(id);
   });
