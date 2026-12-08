@@ -15,7 +15,7 @@ const terms = [
 ];
 
 describe("countRows", () => {
-  it("counts a variant toward its term and leaves a missing term out", () => {
+  it("counts a variant toward its term and keeps a missing term at zero", () => {
     const found = findOccurrences("A quota and two quotas.", [
       { id: 1, text: "quota", variants: ["quotas"] },
       { id: 3, text: "tax" },
@@ -31,6 +31,20 @@ describe("countRows", () => {
         termWithVariants: "quota / quotas",
         group: "Limits",
         count: 2,
+        document: "Speech A",
+      },
+      {
+        term: "ceiling",
+        termWithVariants: "ceiling",
+        group: "Limits",
+        count: 0,
+        document: "Speech A",
+      },
+      {
+        term: "tax",
+        termWithVariants: "tax",
+        group: "",
+        count: 0,
         document: "Speech A",
       },
     ]);
@@ -56,6 +70,7 @@ describe("countRows", () => {
       ["Speech A", "Limits", "ceiling", 1],
       ["Speech A", "", "tax", 3],
       ["Speech B", "Limits", "quota", 1],
+      ["Speech B", "Limits", "ceiling", 0],
       ["Speech B", "", "tax", 1],
     ]);
   });
