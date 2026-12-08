@@ -75,6 +75,22 @@ export const documents = pgTable("documents", {
     .defaultNow(),
 });
 
+/**
+ * A term list used only for counts. It is not the list used for tone or valence,
+ * so uploading it leaves those results alone.
+ */
+export const countGroups = pgTable("count_groups", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+});
+
+export const countTerms = pgTable("count_terms", {
+  id: serial("id").primaryKey(),
+  text: text("text").notNull(),
+  variants: jsonb("variants").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+  groupId: integer("group_id").references(() => countGroups.id, { onDelete: "set null" }),
+});
+
 /** Terms the user wants counted together when they ask for an equivalence view. */
 export const termEquivalences = pgTable("term_equivalences", {
   id: serial("id").primaryKey(),
