@@ -678,4 +678,33 @@ describe("services", () => {
       "ordnance",
     ]);
   });
+
+  it("counts an uploaded term set without changing the terms used for tone", async () => {
+    const before = (await s.terms.listTerms()).map((term) => term.text).sort();
+    const { replaceCountTerms, countTermsXlsx } = await import("./countTerms");
+    const replaced = await replaceCountTerms([
+      { text: "quota", variants: ["quotas"], equivalents: ["ceiling"] },
+    ]);
+    expect(replaced.terms.map((term) => term.text).sort()).toEqual(["ceiling", "quota"]);
+    expect(replaced.terms.find((term) => term.text === "quota")?.variants).toEqual(["quotas"]);
+    expect(replaced.groups.map((group) => group.name)).toEqual(["quota"]);
+    expect(replaced.terms.every((term) => term.group === "quota")).toBe(true);
+    expect((await s.terms.listTerms()).map((term) => term.text).sort()).toEqual(before);
+
+    const id = await addDocument("Quota speech", "A quota and quotas, plus one ceiling.");
+    const { Workbook } = await import("exceljs");
+    const workbook = new Workbook();
+    await workbook.xlsx.load((await countTermsXlsx()).buffer);
+    const sheet = workbook.getWorksheet("Counts");
+    const rows: unknown[][] = [];
+    sheet?.eachRow((row, number) => {
+      if (number === 1 || row.getCell(5).value !== "Quota speech") return;
+      rows.push([1, 2, 3, 4].map((column) => row.getCell(column).value));
+    });
+    expect(rows).toEqual([
+      ["quota", "quota / quotas", "quota", 2],
+      ["ceiling", "ceiling", "quota", 1],
+    ]);
+    await s.documents.deleteDocument(id);
+  });
 });

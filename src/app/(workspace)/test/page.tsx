@@ -1,4 +1,5 @@
 import { DownloadIcon } from "@/components/icons";
+import { CountTermsPanel } from "@/components/test/CountTermsPanel";
 import { EthnicTestButton } from "@/components/test/EthnicTestButton";
 import { Card, PageHeader } from "@/components/ui";
 
@@ -37,6 +38,7 @@ export default function Page() {
           it is not confident about counts as U.
         </p>
       </Card>
+      <CountTermsPanel />
     </>
   );
 }
