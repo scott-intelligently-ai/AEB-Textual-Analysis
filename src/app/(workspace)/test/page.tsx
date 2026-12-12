@@ -61,7 +61,8 @@ export default function Page() {
           document name. After every match, a code such as &lt;P1&gt;, &lt;Z1&gt;, or &lt;N1&gt;
           names the tone and the term group. Positive, neutral, and negative use P, Z, and N. Every
           term in a group shares one number, and a term on its own gets a number of its
-          own. The Excel workbook has the coded text on Text, one paragraph per cell. Counts lists
+          own. Plain text and Word put a blank line between paragraphs. The Excel workbook has
+          the coded text on Text, one paragraph per cell. Counts lists
           every term group with the positive, neutral, and negative totals counted from those codes
           and again from this application. None Zero Counts keeps the groups that appear at least
           once by either count.

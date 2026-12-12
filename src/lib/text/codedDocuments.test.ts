@@ -73,18 +73,23 @@ describe("codedZipBytes", () => {
     const unpacked = unzipSync(zip);
     expect(Object.keys(unpacked).sort()).toEqual(["Speech A.docx", "Speech A.txt", "Speech A.xlsx"]);
     const text = strFromU8(unpacked["Speech A.txt"]);
-    expect(text.startsWith("TITLE: Speech A\n\n")).toBe(true);
-    expect(text).toContain("wars<N1>");
+    expect(text).toBe("TITLE: Speech A\n\nThe wars<N1> ended.\n\nA later <P1> remains.");
     expect(countCodes(text).get(1)).toEqual({ positive: 1, zero: 0, negative: 1 });
 
     const xml = strFromU8(unzipSync(unpacked["Speech A.docx"])["word/document.xml"]);
-    expect(xml).toContain("TITLE: Speech A");
-    expect(xml).toContain("wars&lt;N1&gt;");
+    expect(wordParagraphTexts(xml)).toEqual([
+      "TITLE: Speech A",
+      "",
+      "The wars<N1> ended.",
+      "",
+      "A later <P1> remains.",
+    ]);
 
     const workbook = new Workbook();
     await workbook.xlsx.load(unpacked["Speech A.xlsx"].buffer);
     expect(workbook.worksheets.map((sheet) => sheet.name)).toEqual(["Text", "Counts", "None Zero Counts"]);
     const sheet = workbook.getWorksheet("Text");
+    expect(sheet?.rowCount).toBe(3);
     expect(sheet?.getCell("A1").value).toBe("TITLE: Speech A");
     expect(sheet?.getCell("A2").value).toBe("The wars<N1> ended.");
     expect(sheet?.getCell("A3").value).toBe("A later <P1> remains.");
@@ -107,6 +112,15 @@ describe("codedZipBytes", () => {
     expect(row(present, 2)).toEqual([1, "Limits", 1, 0, 1, 0, 0, 1]);
   });
 });
+
+function wordParagraphTexts(xml: string): string[] {
+  return [...xml.matchAll(/<w:p\b[^>]*?(?:\/>|>([\s\S]*?)<\/w:p>)/g)].map((match) => {
+    const inner = match[1] ?? "";
+    return [...inner.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>/g)]
+      .map((text) => text[1].replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&"))
+      .join("");
+  });
+}
 
 function row(sheet: Workbook["worksheets"][number] | undefined, rowNumber: number): unknown[] {
   const cells = sheet?.getRow(rowNumber);
