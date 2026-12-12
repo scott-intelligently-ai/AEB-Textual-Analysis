@@ -218,9 +218,20 @@ function wordParagraph(text: string): Paragraph {
   });
 }
 
+/** Word paragraphs with a blank paragraph between each one. */
+function wordParagraphs(paragraphs: readonly string[]): Paragraph[] {
+  const content = paragraphs.length > 0 ? paragraphs : [""];
+  const children: Paragraph[] = [];
+  for (const [index, paragraph] of content.entries()) {
+    if (index > 0) children.push(new Paragraph({}));
+    children.push(wordParagraph(paragraph));
+  }
+  return children;
+}
+
 export async function wordBytes(paragraphs: readonly string[]): Promise<Uint8Array<ArrayBuffer>> {
   const doc = new Document({
-    sections: [{ children: (paragraphs.length > 0 ? paragraphs : [""]).map(wordParagraph) }],
+    sections: [{ children: wordParagraphs(paragraphs) }],
   });
   return copyBytes(await Packer.toBuffer(doc));
 }
@@ -291,7 +302,8 @@ export async function codedFiles(input: {
     });
     const coded = titledText(document.title, insertCodes(document.text, marks));
     const paragraphs = paragraphsOf(coded);
-    const fromText = countCodes(paragraphs.join("\n\n"));
+    const text = paragraphs.join("\n\n");
+    const fromText = countCodes(text);
     const fromApplication = new Map<number, ToneCounts>();
     for (const occurrence of byDocument.get(document.id) ?? []) {
       const number = byTerm.get(occurrence.termId);
@@ -305,7 +317,7 @@ export async function codedFiles(input: {
     const workbook = await workbookBytes({ paragraphs, counts, noneZero });
     const word = await wordBytes(paragraphs);
     files.push(
-      { name: `${stem}.txt`, bytes: copyBytes(new TextEncoder().encode(coded)) },
+      { name: `${stem}.txt`, bytes: copyBytes(new TextEncoder().encode(text)) },
       { name: `${stem}.docx`, bytes: word },
       { name: `${stem}.xlsx`, bytes: workbook },
     );
