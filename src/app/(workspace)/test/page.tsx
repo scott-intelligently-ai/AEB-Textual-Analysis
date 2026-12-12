@@ -38,6 +38,35 @@ export default function Page() {
           it is not confident about counts as U.
         </p>
       </Card>
+      <Card className="mt-4 p-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href="/api/export/coded-documents?limit=3"
+            download="coded-documents-3.zip"
+            className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white shadow-sm hover:bg-indigo-500"
+          >
+            <DownloadIcon /> Export 3 documents
+          </a>
+          <a
+            href="/api/export/coded-documents"
+            download="coded-documents.zip"
+            className="inline-flex items-center gap-1.5 rounded-md bg-white px-3 py-1.5 text-sm font-medium text-zinc-800 shadow-sm ring-1 ring-zinc-300 ring-inset hover:bg-zinc-50"
+          >
+            <DownloadIcon /> Export all documents
+          </a>
+        </div>
+        <p className="mt-3 max-w-3xl text-sm leading-6 text-zinc-600">
+          A zip with a plain-text file, a Word file, and an Excel workbook for each document. The
+          test export is the first three documents by title. Each file starts with TITLE: and the
+          document name. After every match, a code such as &lt;P1&gt;, &lt;Z1&gt;, or &lt;N1&gt;
+          names the tone and the term group. Positive, neutral, and negative use P, Z, and N. Every
+          term in a group shares one number, and a term on its own gets a number of its
+          own. The Excel workbook has the coded text on Text, one paragraph per cell. Counts lists
+          every term group with the positive, neutral, and negative totals counted from those codes
+          and again from this application. None Zero Counts keeps the groups that appear at least
+          once by either count.
+        </p>
+      </Card>
       <CountTermsPanel />
     </>
   );
