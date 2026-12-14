@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
+import useSWR from "swr";
 import { useFeedback } from "@/components/feedback";
 import { DownloadIcon } from "@/components/icons";
-import { Button, Card, TextInput } from "@/components/ui";
-import { ApiError } from "@/lib/client/api";
+import { Button, Card, ErrorBlock, LoadingBlock, TextInput } from "@/components/ui";
+import { ApiError, fetcher } from "@/lib/client/api";
 import type { Term, TermCategory, TermEquivalence } from "@/lib/client/types";
 import { categoryPath } from "@/lib/text/categories";
 import { termsForSelection } from "@/lib/text/sentences";
@@ -26,7 +27,35 @@ function toggle(ids: number[], id: number): number[] {
   return ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id];
 }
 
-export function SentenceExport({
+export function SentenceExport() {
+  const terms = useSWR<Term[]>("/api/terms", fetcher);
+  const categories = useSWR<TermCategory[]>("/api/term-categories", fetcher);
+  const groups = useSWR<TermEquivalence[]>("/api/term-equivalences", fetcher);
+  const error = terms.error ?? categories.error ?? groups.error;
+
+  return (
+    <Card className="mt-4 p-5">
+      <h2 className="text-sm font-semibold text-zinc-900">Sentences</h2>
+      <p className="mt-1 max-w-3xl text-sm leading-6 text-zinc-600">
+        Download every sentence that contains the terms you select. Choose individual terms,
+        equivalence groups, or whole categories. A category includes the terms in its
+        subcategories. The spreadsheet lists each sentence once, with the document, the selected
+        terms found in it, and the spellings that matched. Rows stay together by document.
+      </p>
+      {error ? (
+        <div className="mt-3">
+          <ErrorBlock error={error} />
+        </div>
+      ) : !terms.data || !categories.data || !groups.data ? (
+        <LoadingBlock />
+      ) : (
+        <SentenceChooser terms={terms.data} categories={categories.data} groups={groups.data} />
+      )}
+    </Card>
+  );
+}
+
+function SentenceChooser({
   terms,
   categories,
   groups,
@@ -94,34 +123,23 @@ export function SentenceExport({
   }
 
   return (
-    <Card className="mb-6 p-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="max-w-3xl">
-          <h2 className="text-sm font-semibold text-zinc-900">Sentences</h2>
-          <p className="mt-1 text-sm leading-6 text-zinc-600">
-            Download every sentence that contains the terms you select. Choose individual terms,
-            equivalence groups, or whole categories. A category includes the terms in its
-            subcategories. The spreadsheet lists each sentence once, with the document, the selected
-            terms found in it, and the spellings that matched. Rows stay together by document.
-          </p>
-        </div>
-        <div className="flex flex-col items-end gap-2">
-          <Button variant="primary" busy={busy} disabled={included === 0} onClick={() => void download()}>
-            {busy ? "Creating the list…" : <><DownloadIcon /> Download sentences</>}
-          </Button>
-          <button
-            type="button"
-            className="text-xs font-medium text-zinc-500 hover:text-zinc-800 disabled:text-zinc-300"
-            disabled={nothingSelected || busy}
-            onClick={() => {
-              setTermIds([]);
-              setGroupIds([]);
-              setCategoryIds([]);
-            }}
-          >
-            Clear selection
-          </button>
-        </div>
+    <div className="mt-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <Button variant="primary" busy={busy} disabled={included === 0} onClick={() => void download()}>
+          {busy ? "Creating the list…" : <><DownloadIcon /> Download sentences</>}
+        </Button>
+        <button
+          type="button"
+          className="text-xs font-medium text-zinc-500 hover:text-zinc-800 disabled:text-zinc-300"
+          disabled={nothingSelected || busy}
+          onClick={() => {
+            setTermIds([]);
+            setGroupIds([]);
+            setCategoryIds([]);
+          }}
+        >
+          Clear selection
+        </button>
       </div>
       {busy ? (
         <p className="mt-3 text-sm text-zinc-600" role="status" aria-live="polite">
@@ -191,7 +209,7 @@ export function SentenceExport({
           )}
         </ChoiceList>
       </div>
-    </Card>
+    </div>
   );
 }
 

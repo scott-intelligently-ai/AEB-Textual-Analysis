@@ -1,6 +1,7 @@
 import { DownloadIcon } from "@/components/icons";
 import { CodedDocumentsExport } from "@/components/test/CodedDocumentsExport";
 import { CountTermsPanel } from "@/components/test/CountTermsPanel";
+import { SentenceExport } from "@/components/test/SentenceExport";
 import { EthnicTestButton } from "@/components/test/EthnicTestButton";
 import { Card, PageHeader } from "@/components/ui";
 
@@ -54,6 +55,7 @@ export default function Page() {
           once by either count.
         </p>
       </Card>
+      <SentenceExport />
       <CountTermsPanel />
     </>
   );

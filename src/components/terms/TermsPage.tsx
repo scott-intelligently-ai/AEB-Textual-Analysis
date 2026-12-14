@@ -4,7 +4,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import useSWR from "swr";
 import { DiscoverPage } from "@/components/discover/DiscoverPage";
-import { SentenceExport } from "@/components/terms/SentenceExport";
 import { TaxonomyPanel, categoryLabel } from "@/components/terms/TaxonomyPanel";
 import { useFeedback } from "@/components/feedback";
 import { DownloadIcon, PencilIcon, PlusIcon, SparklesIcon, TrashIcon, UploadIcon } from "@/components/icons";
@@ -196,10 +195,6 @@ export function TermsPage() {
       </Card>
 
       <TaxonomyPanel terms={terms.data ?? []} />
-
-      {terms.data && categories.data && groups.data ? (
-        <SentenceExport terms={terms.data} categories={categories.data} groups={groups.data} />
-      ) : null}
 
       {terms.error ? (
         <ErrorBlock error={terms.error} />
