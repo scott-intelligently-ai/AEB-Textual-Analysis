@@ -85,21 +85,26 @@ describe("termsForSelection", () => {
 });
 
 describe("sentenceWorkbookBytes", () => {
-  it("lists matching sentences by document title and skips documents with none", async () => {
+  it("lists each term group's matches, kept together, then by document", async () => {
     const bytes = await sentenceWorkbookBytes({
       documents: [
-        { id: 2, title: "Speech B", text: "Nothing here about it." },
+        { id: 2, title: "Speech B", text: "We want peace." },
         { id: 1, title: "Speech A", text: "The wars ended. Later, peace." },
+        { id: 3, title: "Speech C", text: "Nothing here about it." },
       ],
-      terms: [{ id: 1, text: "war", variants: ["wars"] }],
+      terms: [
+        { id: 1, text: "war", variants: ["wars"] },
+        { id: 2, text: "peace" },
+      ],
     });
     const workbook = new Workbook();
     await workbook.xlsx.load(bytes.buffer);
-    expect(workbook.worksheets.map((sheet) => sheet.name)).toEqual(["Sentences"]);
     const sheet = workbook.getWorksheet("Sentences");
-    expect(values(sheet, 1)).toEqual(["Document", "Sentence", "Terms", "Matched words"]);
-    expect(values(sheet, 2)).toEqual(["Speech A", "The wars ended.", "war", "wars"]);
-    expect(sheet?.rowCount).toBe(2);
+    expect(values(sheet, 1)).toEqual(["Term group", "Document", "Sentence", "Matched words"]);
+    expect(values(sheet, 2)).toEqual(["peace", "Speech A", "Later, peace.", "peace"]);
+    expect(values(sheet, 3)).toEqual(["peace", "Speech B", "We want peace.", "peace"]);
+    expect(values(sheet, 4)).toEqual(["war / wars", "Speech A", "The wars ended.", "wars"]);
+    expect(sheet?.rowCount).toBe(4);
   });
 });
 
