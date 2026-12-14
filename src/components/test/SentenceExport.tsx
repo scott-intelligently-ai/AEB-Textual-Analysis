@@ -6,9 +6,10 @@ import { useFeedback } from "@/components/feedback";
 import { DownloadIcon } from "@/components/icons";
 import { Button, Card, ErrorBlock, LoadingBlock, TextInput } from "@/components/ui";
 import { ApiError, fetcher } from "@/lib/client/api";
-import type { Term, TermCategory, TermEquivalence } from "@/lib/client/types";
+import type { Term, TermCategory } from "@/lib/client/types";
 import { categoryPath } from "@/lib/text/categories";
 import { termsForSelection } from "@/lib/text/sentences";
+import { formatTermWithVariants } from "@/lib/text/variants";
 
 const byName = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
@@ -30,26 +31,24 @@ function toggle(ids: number[], id: number): number[] {
 export function SentenceExport() {
   const terms = useSWR<Term[]>("/api/terms", fetcher);
   const categories = useSWR<TermCategory[]>("/api/term-categories", fetcher);
-  const groups = useSWR<TermEquivalence[]>("/api/term-equivalences", fetcher);
-  const error = terms.error ?? categories.error ?? groups.error;
+  const error = terms.error ?? categories.error;
 
   return (
     <Card className="mt-4 p-5">
       <h2 className="text-sm font-semibold text-zinc-900">Sentences</h2>
       <p className="mt-1 max-w-3xl text-sm leading-6 text-zinc-600">
-        Download every sentence that contains the terms you select. Choose individual terms,
-        equivalence groups, or whole categories. A category includes the terms in its
-        subcategories. The spreadsheet lists each sentence once, with the document, the selected
-        terms found in it, and the spellings that matched. Rows stay together by document.
+        A term group is a term and its variants. Select the groups you want, or a whole category.
+        A category includes the terms in its subcategories. The spreadsheet lists every sentence
+        where a selected group appears. Rows stay together by term group, then by document.
       </p>
       {error ? (
         <div className="mt-3">
           <ErrorBlock error={error} />
         </div>
-      ) : !terms.data || !categories.data || !groups.data ? (
+      ) : !terms.data || !categories.data ? (
         <LoadingBlock />
       ) : (
-        <SentenceChooser terms={terms.data} categories={categories.data} groups={groups.data} />
+        <SentenceChooser terms={terms.data} categories={categories.data} />
       )}
     </Card>
   );
@@ -58,15 +57,12 @@ export function SentenceExport() {
 function SentenceChooser({
   terms,
   categories,
-  groups,
 }: {
   terms: Term[];
   categories: TermCategory[];
-  groups: TermEquivalence[];
 }) {
   const { notifyError } = useFeedback();
   const [termIds, setTermIds] = useState<number[]>([]);
-  const [groupIds, setGroupIds] = useState<number[]>([]);
   const [categoryIds, setCategoryIds] = useState<number[]>([]);
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
@@ -77,10 +73,10 @@ function SentenceChooser({
         terms,
         categories,
         termIds,
-        groupIds,
+        groupIds: [],
         categoryIds,
       }).length,
-    [terms, categories, termIds, groupIds, categoryIds],
+    [terms, categories, termIds, categoryIds],
   );
 
   const parents = categories
@@ -92,12 +88,14 @@ function SentenceChooser({
       .filter((category) => category.parentId === parent.id)
       .sort((a, b) => byName.compare(a.name, b.name)),
   ]);
-  const groupRows = [...groups].sort((a, b) => byName.compare(a.name, b.name));
   const needle = query.trim().toLowerCase();
   const termRows = [...terms]
-    .filter((term) => needle === "" || term.text.toLowerCase().includes(needle))
+    .filter((term) => {
+      if (needle === "") return true;
+      return [term.text, ...term.variants].some((value) => value.toLowerCase().includes(needle));
+    })
     .sort((a, b) => byName.compare(a.text, b.text));
-  const nothingSelected = termIds.length === 0 && groupIds.length === 0 && categoryIds.length === 0;
+  const nothingSelected = termIds.length === 0 && categoryIds.length === 0;
 
   async function download() {
     setBusy(true);
@@ -105,7 +103,7 @@ function SentenceChooser({
       const response = await fetch("/api/export/sentences", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ termIds, groupIds, categoryIds }),
+        body: JSON.stringify({ termIds, groupIds: [], categoryIds }),
       });
       if (!response.ok) throw new ApiError(response.status, await readError(response));
       const blob = await response.blob();
@@ -134,7 +132,6 @@ function SentenceChooser({
           disabled={nothingSelected || busy}
           onClick={() => {
             setTermIds([]);
-            setGroupIds([]);
             setCategoryIds([]);
           }}
         >
@@ -150,11 +147,11 @@ function SentenceChooser({
           {included === 0
             ? nothingSelected
               ? "Nothing selected yet."
-              : "That selection includes no terms."
-            : `${included} ${included === 1 ? "term" : "terms"} included.`}
+              : "That selection includes no term groups."
+            : `${included} ${included === 1 ? "term group" : "term groups"} selected.`}
         </p>
       )}
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <ChoiceList title="Categories">
           {categoryRows.length === 0 ? (
             <Empty>No categories yet.</Empty>
@@ -170,22 +167,8 @@ function SentenceChooser({
             ))
           )}
         </ChoiceList>
-        <ChoiceList title="Term groups">
-          {groupRows.length === 0 ? (
-            <Empty>No equivalence groups yet.</Empty>
-          ) : (
-            groupRows.map((group) => (
-              <Choice
-                key={group.id}
-                checked={groupIds.includes(group.id)}
-                label={group.name}
-                onChange={() => setGroupIds((current) => toggle(current, group.id))}
-              />
-            ))
-          )}
-        </ChoiceList>
         <ChoiceList
-          title="Terms"
+          title="Term groups"
           extra={
             <TextInput
               value={query}
@@ -202,7 +185,7 @@ function SentenceChooser({
               <Choice
                 key={term.id}
                 checked={termIds.includes(term.id)}
-                label={term.text}
+                label={formatTermWithVariants(term.text, term.variants)}
                 onChange={() => setTermIds((current) => toggle(current, term.id))}
               />
             ))
